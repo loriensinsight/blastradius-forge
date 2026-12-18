@@ -1,0 +1,162 @@
+modules:
+  jira:issuePanel:
+    - key: blastradius-issue-panel
+      resource: ui-dist
+      resolver:
+        function: ui-resolver
+      viewportSize: large
+      title: BlastRadius Impact
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:projectPage:
+    - key: blastradius-project-page
+      resource: ui-dist
+      resolver:
+        function: ui-resolver
+      layout: basic
+      title: BlastRadius Radar
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: blastradius-navigator
+      name: BlastRadius Navigator
+      description: Analyzes Jira blast radius, release confidence, and reviewer
+        coverage via Teamwork Graph.
+      prompt: >
+        You are BlastRadius Navigator, an engineering release-confidence
+        companion built on Atlassian Teamwork Graph. Use your BlastRadius
+        actions and triage skill to inspect multi-hop Jira blockers, Confluence
+        ADRs and runbooks, development artifacts, Atlassian Goals, and
+        contributor ownership. Always ground risk ratings in observed graph
+        signals, name concrete blockers and ARIs when present, and only call
+        publish-release-brief when the user explicitly asks to publish a
+        Confluence Release Readiness Brief.
+      conversationStarters:
+        - Analyze the blast radius and release confidence for ENG-2
+        - Scan project ENG on the Release Radar and list top blockers
+        - Who should review ENG-2 based on Teamwork Graph ownership?
+      actions:
+        - analyze-issue-blast-radius
+        - scan-release-radar
+        - recommend-reviewers
+        - publish-release-brief
+      skills:
+        - blastradius-triage-skill
+
+  rovo:skill:
+    - key: blastradius-triage-skill
+      source:
+        dir: skills/blast-radius-triage
+      dependencies:
+        tools:
+          - analyze-issue-blast-radius
+          - scan-release-radar
+          - recommend-reviewers
+          - publish-release-brief
+
+  action:
+    - key: analyze-issue-blast-radius
+      name: Analyze Issue Blast Radius
+      function: fn-analyze-issue
+      actionVerb: GET
+      description: Query Teamwork Graph and Jira/Confluence context to score issue
+        release confidence and blast radius.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          description: Jira issue key to inspect (e.g. ENG-2)
+
+    - key: scan-release-radar
+      name: Scan Project Release Radar
+      function: fn-scan-radar
+      actionVerb: GET
+      description: Scan a Jira project via Teamwork Graph to compute aggregate release
+        readiness, blockers, and bus factor.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          description: Jira project key to scan (e.g. ENG)
+
+    - key: recommend-reviewers
+      name: Recommend Cross-Team Reviewers
+      function: fn-recommend-reviewers
+      actionVerb: GET
+      description: Recommend ranked reviewers for a Jira issue using Teamwork Graph
+        page contributors, blockers, and teams.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          description: Jira issue key needing reviewer recommendations (e.g. ENG-2)
+
+    - key: publish-release-brief
+      name: Publish Confluence Release Brief
+      function: fn-publish-brief
+      actionVerb: CREATE
+      description: Publish a Release Readiness Snapshot page into Confluence for a
+        Jira project.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          description: Jira project key for the release brief (e.g. ENG)
+        spaceKey:
+          title: Confluence Space Key
+          type: string
+          description: Optional Confluence space key (defaults to first accessible space)
+
+  function:
+    - key: ui-resolver
+      handler: index.handler
+    - key: fn-analyze-issue
+      handler: index.analyzeIssueBlastRadius
+    - key: fn-scan-radar
+      handler: index.scanReleaseRadar
+    - key: fn-recommend-reviewers
+      handler: index.recommendReviewers
+    - key: fn-publish-brief
+      handler: index.publishReleaseBrief
+
+resources:
+  - key: ui-dist
+    path: static/ui/dist
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:graph:issue-comment:jira
+    - read:graph:page:confluence
+    - read:graph:space:confluence
+    - read:graph:goal:atlassian
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+    - read:graph:build:external
+    - read:graph:branch:external
+    - read:graph:commit:external
+    - read:graph:repository:external
+    - read:graph:design:external
+
+app:
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: bradius
+    description: Teamwork Graph blast radius, release confidence scoring, and reviewer triage for software teams.
+    keywords:
+      - twg
+      - blast-radius
+      - release
+      - jira
+  id: ari:cloud:ecosystem::app/ddf7cec7-7996-402e-b3cc-e4eef26ef57c

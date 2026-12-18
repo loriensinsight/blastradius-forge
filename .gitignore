@@ -1,0 +1,8 @@
+node_modules/
+static/ui/node_modules/
+static/ui/dist/
+.tmp-test.mjs
+.DS_Store
+*.log
+*.mp4
+.install-link.txt

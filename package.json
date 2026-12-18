@@ -1,0 +1,33 @@
+{
+  "name": "blastradius-forge",
+  "version": "1.0.0",
+  "description": "Teamwork Graph impact radius and release-confidence radar for software teams on Atlassian Forge.",
+  "main": "index.js",
+  "scripts": {
+    "test:unit": "static/ui/node_modules/.bin/esbuild src/core/blastRadius.test.ts --bundle --platform=node --format=esm --outfile=.tmp-test.mjs && node --test .tmp-test.mjs && rm -f .tmp-test.mjs",
+    "test:types": "tsc --noEmit && tsc -p static/ui/tsconfig.json --noEmit",
+    "build:ui": "npm --prefix static/ui run build",
+    "lint": "NO_COLOR=1 forge lint"
+  },
+  "keywords": [
+    "atlassian",
+    "forge",
+    "teamwork-graph",
+    "rovo",
+    "jira",
+    "confluence"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.1.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
